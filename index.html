@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>家常菜盲盒 · 今天吃什么，交给手气</title>
+<meta name="description" content="一键抽取今天要做的家常菜。625 道家常菜，N / R / SSR 三档稀有度，8 次保底必出硬菜。">
+<meta name="theme-color" content="#e8552f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='24' width='52' height='34' rx='8' fill='%23e8552f'/%3E%3Crect x='2' y='14' width='60' height='16' rx='6' fill='%23f2683c'/%3E%3Crect x='28' y='14' width='8' height='44' fill='%23f2b33d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-box" aria-hidden="true"><i></i></div>
+      <div>
+        <h1>家常菜盲盒</h1>
+        <p class="tagline">今天吃什么，交给手气</p>
+      </div>
+    </div>
+    <div class="top-stats" id="topStats"></div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="主导航">
+    <button class="tab active" data-view="home" role="tab" aria-selected="true">开盒</button>
+    <button class="tab" data-view="catalog" role="tab" aria-selected="false">图鉴<span class="tab-n" id="tabCatalog">625</span></button>
+    <button class="tab" data-view="fav" role="tab" aria-selected="false">收藏<span class="tab-n" id="tabFav">0</span></button>
+    <button class="tab" data-view="history" role="tab" aria-selected="false">历史<span class="tab-n" id="tabHis">0</span></button>
+    <button class="tab" data-view="black" role="tab" aria-selected="false">黑名单<span class="tab-n" id="tabBlack">0</span></button>
+  </nav>
+
+  <main class="main">
+    <!-- 开盒 -->
+    <section class="view active" id="view-home" role="tabpanel">
+      <div class="stage" id="stage">
+        <div class="stage-glow" id="stageGlow"></div>
+        <div class="rays" id="rays"></div>
+        <div class="fx" id="fx"></div>
+        <div class="box-wrap" id="boxWrap">
+          <div class="box-shadow"></div>
+          <div class="box">
+            <div class="box-lid">
+              <span class="lid-ribbon"></span>
+              <span class="bow"><i class="bow-l"></i><i class="bow-r"></i><i class="bow-k"></i></span>
+            </div>
+            <div class="box-body">
+              <span class="body-ribbon"></span>
+              <span class="box-mark">?</span>
+              <span class="box-face"><i></i><i></i></span>
+            </div>
+          </div>
+        </div>
+        <div class="stage-hint" id="stageHint">点一下盒子，看看今天的命定家常菜</div>
+      </div>
+
+      <div class="draw-bar">
+        <button class="btn btn-primary btn-draw" id="drawBtn" type="button">
+          <span class="btn-draw-main">开盒！</span>
+          <span class="btn-draw-sub">随机抽一道</span>
+        </button>
+        <div class="pity" id="pityBox">
+          <div class="pity-text" id="pityText"></div>
+          <div class="pity-dots" id="pityDots" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <section class="panel filter-panel" id="filterPanel">
+        <div class="panel-head">
+          <h2>忌口 / 过滤</h2>
+          <span class="pool-count" id="poolCount"></span>
+        </div>
+        <div class="chips" id="avoidChips"></div>
+        <div class="time-row">
+          <span class="time-label">用时上限</span>
+          <div class="seg" id="timeSeg" role="group" aria-label="用时上限">
+            <button type="button" data-min="0" class="on">不限</button>
+            <button type="button" data-min="15">≤15 分</button>
+            <button type="button" data-min="30">≤30 分</button>
+            <button type="button" data-min="45">≤45 分</button>
+            <button type="button" data-min="60">≤60 分</button>
+          </div>
+        </div>
+        <p class="filter-note">过滤只影响抽签结果；已经拉黑的菜永远不会再抽到。设置会保存在本机浏览器。</p>
+      </section>
+
+      <section class="panel rules-panel">
+        <div class="panel-head"><h2>玩法</h2></div>
+        <div class="rules">
+          <div class="rule rule-n"><b>N 普通</b><span>60%</span><em>快手菜 · 约 15 分钟</em></div>
+          <div class="rule rule-r"><b>R 稀有</b><span>30%</span><em>正常家常菜 · 要点功夫</em></div>
+          <div class="rule rule-ssr"><b>SSR 硬菜</b><span>10%</span><em>硬菜大菜 · 宴客级别</em></div>
+        </div>
+        <p class="filter-note">先按概率定档，再从该档里随机抽菜。连续 8 次没出 SSR，第 9 次必出硬菜。</p>
+      </section>
+    </section>
+
+    <!-- 图鉴 -->
+    <section class="view" id="view-catalog" role="tabpanel">
+      <div class="catalog-bar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input type="search" id="searchInput" placeholder="搜菜名或食材，比如：番茄、豆腐" autocomplete="off">
+        </div>
+        <select id="tierSelect" class="select" aria-label="按档位筛选">
+          <option value="">全部档位</option>
+          <option value="N">N 普通</option>
+          <option value="R">R 稀有</option>
+          <option value="SSR">SSR 硬菜</option>
+        </select>
+      </div>
+      <div class="chips cats" id="catChips"></div>
+      <div class="catalog-meta" id="catalogMeta"></div>
+      <div class="grid" id="catalogGrid"></div>
+      <div class="empty" id="catalogEmpty" hidden>没有找到匹配的菜，换个关键词试试。</div>
+    </section>
+
+    <!-- 收藏 -->
+    <section class="view" id="view-fav" role="tabpanel">
+      <div class="list-head">
+        <div><h2>我的收藏</h2><p id="favSub">还没收藏任何菜</p></div>
+        <button class="btn btn-ghost btn-sm" id="favClear" type="button">清空收藏</button>
+      </div>
+      <div class="grid" id="favGrid"></div>
+      <div class="empty" id="favEmpty">
+        <div class="empty-ico">♡</div>
+        <p>还没收藏任何菜</p>
+        <button class="btn btn-primary btn-sm" data-goto="home" type="button">去开一盒</button>
+      </div>
+    </section>
+
+    <!-- 历史 -->
+    <section class="view" id="view-history" role="tabpanel">
+      <div class="list-head">
+        <div><h2>抽签历史</h2><p id="hisSub">还没有抽签记录</p></div>
+        <button class="btn btn-ghost btn-sm" id="hisClear" type="button">清空历史</button>
+      </div>
+      <ol class="his-list" id="hisList"></ol>
+      <div class="empty" id="hisEmpty">
+        <div class="empty-ico">🎲</div>
+        <p>还没有抽签记录，开一盒试试手气</p>
+        <button class="btn btn-primary btn-sm" data-goto="home" type="button">去开一盒</button>
+      </div>
+    </section>
+
+    <!-- 黑名单 -->
+    <section class="view" id="view-black" role="tabpanel">
+      <div class="list-head">
+        <div><h2>黑名单</h2><p id="blackSub">这里的菜不会再被抽到</p></div>
+        <button class="btn btn-ghost btn-sm" id="blackClear" type="button">全部放出来</button>
+      </div>
+      <div class="grid" id="blackGrid"></div>
+      <div class="empty" id="blackEmpty">
+        <div class="empty-ico">🚫</div>
+        <p>黑名单是空的，所有菜都有机会被你抽到</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>共 <b id="footTotal">625</b> 道家常菜 · 数据与收藏只保存在本机浏览器 · 无登录、无后端</p>
+  </footer>
+</div>
+
+<!-- 结果 / 详情弹层 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-scroll" id="modalScroll">
+    <div class="modal-inner" id="modalInner"></div>
+  </div>
+</div>
+
+<!-- 全屏彩带（SSR） -->
+<div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
