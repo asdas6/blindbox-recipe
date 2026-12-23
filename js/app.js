@@ -384,6 +384,7 @@
     state.history.unshift({ id: dish.id, tier: tier, t: Date.now() });
     if (state.history.length > 120) state.history.length = 120;
     save(KEY.history, state.history);
+    dirty.history = true;
     renderPity();
     renderStats();
     if (curView === 'history') renderHistory();
@@ -827,6 +828,11 @@
   document.addEventListener('click', function (e) {
     var g = e.target.closest('[data-goto]');
     if (g) switchView(g.dataset.goto);
+  });
+
+  window.addEventListener('hashchange', function () {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (['home', 'catalog', 'fav', 'history', 'black'].indexOf(h) >= 0 && h !== curView) switchView(h);
   });
 
   /* ---------------- 初始化 ---------------- */

@@ -27,14 +27,16 @@ index.html          页面骨架
 css/app.css         样式与全部动效（盒子抖动 / 开盖 / 粒子 / 彩带 / 卡片弹出）
 js/data.js          内嵌菜库（window.HBB_DATA，625 道，约 520KB）
 js/app.js           玩法逻辑、筛选、抽签、localStorage、弹层、渲染
-img/d/{id}.svg      625 张统一风格的菜品 SVG 插画（400×300）
-tools/              菜库构建与插画生成脚本（Python 3，仅开发时使用）
+img/p/{id}.jpg      625 张真实菜品照片（480×360，4:3，约 24MB）
+img/d/{id}.svg      625 张矢量插画（真实照片缺失时的兜底，也用于早期版本）
+tools/              菜库构建与配图抓取脚本（Python 3，仅开发时使用）
   kb.py             食材词表、口味、小贴士规则
   overrides.py      名菜人工覆盖菜谱（36+ 道）与档位名单
   staple_data.py    主食（面 / 粉 / 饭 / 包子 / 饺子 / 饼 / 粥）数据
   steps_gen.py      九大分类 + 主食 15 种细分的做法步骤生成
   build.py          解析原始菜谱 → 结构化数据 → js/data.js
   gen_images.py     读取结构化数据 → 生成 img/d/*.svg
+  fetch_photos.py   按菜名搜真实菜品照片 → 裁切压缩为 img/p/*.jpg
 ```
 
 ## 本地运行
@@ -46,16 +48,19 @@ python -m http.server 8765
 # 打开 http://127.0.0.1:8765/
 ```
 
-## 重新生成数据与插画（可选）
+## 重新生成数据与配图（可选）
 
 ```bash
-python tools/build.py        # 重新生成 js/data.js 与 .build/dishes.json
-python tools/gen_images.py   # 重新生成 img/d/*.svg
+python tools/build.py            # 重新生成 js/data.js 与 .build/dishes.json（有 img/p/{id}.jpg 时优先用照片）
+python tools/fetch_photos.py     # 重新抓取全部真实照片（已存在的自动跳过；--force 强制重抓；--only 1,2,3 指定菜品）
+python tools/gen_images.py       # 重新生成 img/d/*.svg 插画兜底
 ```
+
+`fetch_photos.py` 会按菜名检索图片、校验尺寸与格式后居中裁成 4:3、缩到 480×360 并压成 JPEG，来源记录在 `.build/photos.json`。某些菜名检索结果容易带大字封面或生料图，可在脚本的 `QUERY_MAP` 里指定更精确的检索词。
 
 ## 数据来源
 
-菜名全部来自 `家常菜菜谱.txt` 清单（解析去重后 625 道），不自行增补。食材、步骤、小贴士由规则引擎生成，名菜有人工校对覆盖；配图为统一风格的矢量插画，不依赖外链图床。
+菜名全部来自 `家常菜菜谱.txt` 清单（解析去重后 625 道），不自行增补。食材、步骤、小贴士由规则引擎生成，名菜有人工校对覆盖；配图为按菜名检索到的真实菜品照片（已下载到仓库本地，不热链外站图床），个别抓取失败时回退为统一风格 SVG 插画。
 
 ## 技术
 

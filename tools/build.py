@@ -993,11 +993,17 @@ def build():
         dishes.append(d)
 
     # ---- 导出 ----
+    def img_path(i):
+        # 真实照片优先（tools/fetch_photos.py 产出），没有则回退到 SVG 插画
+        if os.path.exists(os.path.join(os.path.dirname(BASE), 'img', 'p', f'{i}.jpg')):
+            return f'img/p/{i}.jpg'
+        return f'img/d/{i}.svg'
+
     out = []
     for d in dishes:
         out.append({
             'id': d['id'], 'name': d['name'], 'cat': d['cat'], 'tier': d['tier'], 'min': d['min'],
-            'img': f"img/d/{d['id']}.svg",
+            'img': img_path(d['id']),
             'ings': d['ing'], 'steps': d['steps'], 'tip': d['tip'], 'tags': d['tags'],
             'flavor': d['flavor'], 'kind': d['kind'] or '', 'sweet': True if d['sweet'] else False,
             'spicy': True if d.get('spicy') else False,
